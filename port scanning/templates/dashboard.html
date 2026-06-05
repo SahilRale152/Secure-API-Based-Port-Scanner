@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Port Scanner Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}" type="image/x-icon">
+    <script src="https://cdn.socket.io/4.4.1/socket.io.min.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+    <div class="container dashboard-container">
+        <header>
+            <div class="header-content">
+                <div class="branding">
+                    <h1>Network Port Scanner</h1>
+                    <p>Dashboard & Monitoring</p>
+                </div>
+                
+                <div class="nav-links">
+                    <a href="/">Scanner</a>
+                    <a href="/dashboard" class="active">Dashboard</a>
+                    <a href="#" onclick="showAbout()">About</a>
+                </div>
+                
+                <div class="theme-switch-wrapper">
+                    <label class="theme-switch" for="checkbox">
+                        <input type="checkbox" id="checkbox" />
+                        <div class="slider round"></div>
+                    </label>
+                    <span id="theme-label">Dark Mode</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="card stat-card">
+                <h3>Scan Statistics</h3>
+                <div class="stat-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-scans">0</div>
+                        <div class="stat-label">Total Scans</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="active-scans">0</div>
+                        <div class="stat-label">Active Scans</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="queued-scans">0</div>
+                        <div class="stat-label">Queued</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="completed-scans">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card active-scans-card">
+                <h3>Active Scans</h3>
+                <div id="active-scans-container">
+                    <div class="empty-state">No active scans at the moment.</div>
+                </div>
+            </div>
+
+            <div class="card chart-card">
+                <h3>Scan Activity</h3>
+                <div id="activity-chart"></div>
+            </div>
+
+            <div class="card recent-scans-card">
+                <div class="card-header">
+                    <h3>Recent Scans</h3>
+                    <div class="table-actions">
+                        <button id="refresh-button" class="secondary-btn" onclick="refreshData()">
+                            <span class="refresh-icon">↻</span> Refresh
+                        </button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="scans-table">
+                        <thead>
+                            <tr>
+                                <th>Target</th>
+                                <th>Ports</th>
+                                <th>Scan Type</th>
+                                <th>Open Ports</th>
+                                <th>Timestamp</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-scans-body">
+                            <!-- Scan data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card ports-distribution-card">
+                <h3>Open Ports Distribution</h3>
+                <div id="ports-chart"></div>
+            </div>
+        </div>
+
+        <div id="scan-details-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-button" onclick="closeDetailsModal()">&times;</span>
+                <h2>Scan Details</h2>
+                <div id="scan-details-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Enhanced Network Port Scanner | &copy; 2025 | <a href="#" onclick="showAbout()">About</a> | <a href="#" onclick="showHelp()">Help</a></p>
+    </footer>
+
+    <!-- Modal dialog -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal()">&times;</span>
+            <h2 id="modal-title"></h2>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

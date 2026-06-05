@@ -1,0 +1,252 @@
+/* Dashboard specific styles */
+
+.dashboard-container {
+    max-width: 1200px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-gap: 20px;
+}
+
+.stat-card {
+    grid-column: span 3;
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 15px;
+    background-color: rgba(52, 152, 219, 0.05);
+    border-radius: var(--border-radius);
+    transition: all 0.3s ease;
+}
+
+.stat-item:hover {
+    transform: translateY(-3px);
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--secondary-color);
+    line-height: 1;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--text-color);
+    opacity: 0.7;
+}
+
+.active-scans-card {
+    grid-column: span 3;
+}
+
+.chart-card {
+    grid-column: span 2;
+}
+
+.recent-scans-card {
+    grid-column: span 3;
+}
+
+.ports-distribution-card {
+    grid-column: span 1;
+}
+
+#activity-chart, #ports-chart {
+    width: 100%;
+    height: 250px;
+    margin-top: 15px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table th, table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+table th {
+    font-weight: 600;
+    color: var(--primary-color);
+    background-color: rgba(0,0,0,0.02);
+}
+
+table tbody tr:hover {
+    background-color: rgba(52, 152, 219, 0.05);
+}
+
+.status-badge {
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-completed {
+    background-color: rgba(46, 204, 113, 0.15);
+    color: #27ae60;
+}
+
+.status-running {
+    background-color: rgba(52, 152, 219, 0.15);
+    color: #2980b9;
+}
+
+.status-queued {
+    background-color: rgba(243, 156, 18, 0.15);
+    color: #d35400;
+}
+
+.status-error {
+    background-color: rgba(231, 76, 60, 0.15);
+    color: #c0392b;
+}
+
+.scan-progress {
+    height: 6px;
+    background-color: #ecf0f1;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 5px;
+}
+
+.scan-progress-fill {
+    height: 100%;
+    background-color: var(--secondary-color);
+    transition: width 0.3s ease;
+}
+
+.active-scan-item {
+    padding: 15px;
+    background-color: rgba(52, 152, 219, 0.05);
+    border-radius: var(--border-radius);
+    margin-bottom: 10px;
+    border-left: 4px solid var(--secondary-color);
+}
+
+.active-scan-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 5px;
+}
+
+.action-btn {
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    border-radius: 4px;
+}
+
+.refresh-icon {
+    display: inline-block;
+    transition: transform 0.3s ease;
+}
+
+.refreshing .refresh-icon {
+    animation: rotate 1s linear infinite;
+}
+
+@keyframes rotate {
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+#scan-details-content {
+    margin-top: 15px;
+}
+
+.details-section {
+    margin-bottom: 20px;
+}
+
+.details-section h3 {
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+    color: var(--primary-color);
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+.details-item {
+    padding: 10px;
+    background-color: rgba(0,0,0,0.02);
+    border-radius: var(--border-radius);
+}
+
+.details-item-label {
+    font-size: 0.8rem;
+    color: #7f8c8d;
+}
+
+.details-item-value {
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+/* Dark mode adjustments */
+[data-theme="dark"] table th {
+    background-color: rgba(255,255,255,0.05);
+}
+
+[data-theme="dark"] table td {
+    border-color: rgba(255,255,255,0.05);
+}
+
+[data-theme="dark"] .stat-item, 
+[data-theme="dark"] .active-scan-item,
+[data-theme="dark"] .details-item {
+    background-color: rgba(255,255,255,0.05);
+}
+
+/* Responsive adjustments */
+@media (max-width: 900px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stat-card, .chart-card, .recent-scans-card, .active-scans-card, .ports-distribution-card {
+        grid-column: span 1;
+    }
+}
+
+@media (max-width: 600px) {
+    .stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

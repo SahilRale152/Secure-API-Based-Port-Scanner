@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Port Scanner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/visualize.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}" type="image/x-icon">
+    <script src="https://cdn.socket.io/4.4.1/socket.io.min.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="branding">
+                    <h1>Network Port Scanner</h1>
+                    <p>Advanced port scanning and service detection</p>
+                </div>
+                
+                <div class="nav-links">
+                    <a href="/" class="active">Scanner</a>
+                    <a href="/dashboard">Dashboard</a>
+                    <a href="#" onclick="showAbout()">About</a>
+                </div>
+                
+                <div class="theme-switch-wrapper">
+                    <label class="theme-switch" for="checkbox">
+                        <input type="checkbox" id="checkbox" />
+                        <div class="slider round"></div>
+                    </label>
+                    <span id="theme-label">Dark Mode</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="card">
+            <div class="tabs">
+                <button class="tab-button active" onclick="showTab('scan-tab')">Scanner</button>
+                <button class="tab-button" onclick="showTab('profiles-tab')">Profiles</button>
+                <button class="tab-button" onclick="showTab('options-tab')">Options</button>
+            </div>
+            
+            <div id="scan-tab" class="tab-content active">
+                <div class="form-group">
+                    <label for="target">Target IP/Hostname:</label>
+                    <input type="text" id="target" placeholder="e.g., 192.168.1.1 or example.com">
+                </div>
+    
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start_port">Start Port:</label>
+                        <input type="number" id="start_port" placeholder="e.g., 20" value="1" min="1" max="65535">
+                    </div>
+    
+                    <div class="form-group">
+                        <label for="end_port">End Port:</label>
+                        <input type="number" id="end_port" placeholder="e.g., 100" value="1024" min="1" max="65535">
+                        <small class="form-hint">Maximum 1000 ports per scan</small>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="scan_type">Scan Type:</label>
+                        <select id="scan_type">
+                            <option value="TCP_CONNECT">TCP Connect</option>
+                            <option value="SYN">SYN Scan (Half-open)</option>
+                            <option value="FIN">FIN Scan (Stealth)</option>
+                            <option value="UDP">UDP Scan</option>
+                            <option value="SERVICE_DETECT">Service Detection</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="scan_timeout">Timeout (seconds):</label>
+                        <input type="number" id="scan_timeout" value="2" min="0.5" max="10" step="0.5">
+                    </div>
+                </div>
+    
+                <div class="form-row preset-row">
+                    <div class="preset-buttons">
+                        <button class="preset-btn" onclick="loadPreset('quick')">Quick Scan</button>
+                        <button class="preset-btn" onclick="loadPreset('common')">Common Ports</button>
+                        <button class="preset-btn" onclick="loadPreset('full')">Full Scan</button>
+                        <button class="preset-btn" onclick="loadPreset('web')">Web Services</button>
+                        <button class="preset-btn" onclick="loadPreset('mail')">Mail Servers</button>
+                    </div>
+                </div>
+    
+                <button id="scan-button" onclick="startScan()">
+                    <span class="button-text">Scan Ports</span>
+                    <div class="spinner" style="display: none;"></div>
+                </button>
+                
+                <div class="action-buttons">
+                    <button class="secondary-btn" onclick="saveProfile()">Save as Profile</button>
+                    <button class="secondary-btn" onclick="clearForm()">Clear Form</button>
+                </div>
+            </div>
+            
+            <div id="profiles-tab" class="tab-content">
+                <h3>Saved Scan Profiles</h3>
+                <div id="profiles-list" class="profiles-container">
+                    <p class="empty-state">No saved profiles. Create a profile by configuring a scan and clicking "Save as Profile".</p>
+                </div>
+            </div>
+            
+            <div id="options-tab" class="tab-content">
+                <h3>Advanced Options</h3>
+                
+                <div class="form-group">
+                    <label for="threads">Thread Count:</label>
+                    <input type="range" id="threads" min="10" max="200" value="50" step="10">
+                    <span id="threads-value">50</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="scan-delay">Inter-scan Delay (ms):</label>
+                    <input type="range" id="scan-delay" min="0" max="500" value="0" step="10">
+                    <span id="delay-value">0</span>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="aggressive-scan"> 
+                        Aggressive Scan (more detailed but potentially detectable)
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="auto-save-results" checked> 
+                        Automatically save results to history
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="card results-card">
+            <div class="results-header">
+                <h2>Results</h2>
+                <div class="results-controls">
+                    <button id="export-btn" class="secondary-btn" disabled onclick="exportResults()">Export</button>
+                    <button id="visualize-btn" class="secondary-btn" disabled onclick="toggleVisualization()">Visualize</button>
+                    <select id="sort-results" onchange="sortResults()">
+                        <option value="port-asc">Port (Ascending)</option>
+                        <option value="port-desc">Port (Descending)</option>
+                        <option value="service">Service Name</option>
+                        <option value="risk">Risk Level</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="progress-container" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="progress-text">0%</div>
+                <div class="live-updates">
+                    <div class="current-port">Current port: <span>-</span></div>
+                    <div class="found-ports">Found: <span>0</span> open ports</div>
+                </div>
+            </div>
+            
+            <div id="results" class="results-container">
+                <p class="empty-state">No scan results yet. Configure and start a scan above.</p>
+            </div>
+            
+            <div id="visualization-container" class="visualization-container" style="display: none;">
+                <div id="visualization"></div>
+                <div class="vis-controls">
+                    <button class="secondary-btn" onclick="zoomIn()">Zoom In</button>
+                    <button class="secondary-btn" onclick="resetZoom()">Reset</button>
+                    <button class="secondary-btn" onclick="zoomOut()">Zoom Out</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card history-card">
+            <div class="history-header">
+                <h2>Scan History</h2>
+                <button class="secondary-btn" onclick="clearHistory()">Clear History</button>
+            </div>
+            <div id="scan-history" class="history-container">
+                <p class="empty-state">No previous scans found.</p>
+            </div>
+        </div>
+        
+        <div class="card scan-details-card" style="display: none;" id="scan-details-panel">
+            <div class="details-header">
+                <h2>Port Details</h2>
+                <button class="close-button" onclick="closeDetails()">&times;</button>
+            </div>
+            <div id="port-details" class="details-container">
+                <!-- Port details will be displayed here -->
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Enhanced Network Port Scanner | &copy; 2025 | <a href="#" onclick="showAbout()">About</a> | <a href="#" onclick="showHelp()">Help</a></p>
+    </footer>
+    
+    <!-- Modal dialog -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2 id="modal-title"></h2>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Profile editor modal -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeProfileModal()">&times;</span>
+            <h2>Save Scan Profile</h2>
+            <div class="form-group">
+                <label for="profile-name">Profile Name:</label>
+                <input type="text" id="profile-name" placeholder="e.g., Web Server Scan">
+            </div>
+            <div class="form-group">
+                <label for="profile-description">Description (optional):</label>
+                <textarea id="profile-description" placeholder="Describe the purpose of this scan profile"></textarea>
+            </div>
+            <div class="profile-actions">
+                <button class="secondary-btn" onclick="closeProfileModal()">Cancel</button>
+                <button onclick="saveProfileConfirm()">Save Profile</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/visualization.js') }}"></script>
+    <script>
+        // Initialize socket connection for real-time updates
+        const socket = io();
+        
+        socket.on('connect', function() {
+            console.log('Connected to server');
+        });
+        
+        socket.on('scan_update', function(data) {
+            updateScanProgress(data);
+        });
+        
+        function updateScanProgress(data) {
+            if (!data) return;
+            
+            const progressBar = document.querySelector('.progress-fill');
+            const progressText = document.querySelector('.progress-text');
+            const currentPortSpan = document.querySelector('.current-port span');
+            const foundPortsSpan = document.querySelector('.found-ports span');
+            
+            // Update progress
+            progressBar.style.width = `${data.progress}%`;
+            progressText.textContent = `${Math.round(data.progress)}%`;
+            
+            if (data.current_port) {
+                currentPortSpan.textContent = data.current_port;
+            }
+            
+            if (data.open_ports_count !== undefined) {
+                foundPortsSpan.textContent = data.open_ports_count;
+            }
+            
+            // Handle completion
+            if (data.status === 'completed' && data.result) {
+                // Store results
+                currentScanResults = data.result.open_ports;
+                // Display results
+                displayResults(data.result.open_ports);
+                // Hide progress after a delay
+                setTimeout(() => {
+                    document.querySelector('.progress-container').style.display = 'none';
+                }, 1000);
+                // Enable export button
+                document.getElementById("export-btn").disabled = false;
+                document.getElementById("visualize-btn").disabled = false;
+                // Reset scan button
+                const button = document.getElementById("scan-button");
+                const buttonText = button.querySelector(".button-text");
+                const spinner = button.querySelector(".spinner");
+                buttonText.textContent = "Scan Ports";
+                spinner.style.display = "none";
+                button.disabled = false;
+            }
+        }
+        
+        function loadPreset(type) {
+            const startPort = document.getElementById('start_port');
+            const endPort = document.getElementById('end_port');
+            const scanType = document.getElementById('scan_type');
+            
+            switch(type) {
+                case 'quick':
+                    startPort.value = '1';
+                    endPort.value = '1024';
+                    scanType.value = 'TCP_CONNECT';
+                    break;
+                case 'common':
+                    startPort.value = '20';
+                    endPort.value = '25565';
+                    scanType.value = 'TCP_CONNECT';
+                    break;
+                case 'full':
+                    startPort.value = '1';
+                    endPort.value = '65535';
+                    scanType.value = 'TCP_CONNECT';
+                    break;
+                case 'web':
+                    startPort.value = '80';
+                    endPort.value = '8080';
+                    scanType.value = 'SERVICE_DETECT';
+                    break;
+                case 'mail':
+                    startPort.value = '25';
+                    endPort.value = '587';
+                    scanType.value = 'SERVICE_DETECT';
+                    break;
+            }
+        }
+        
+        function showTab(tabId) {
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+        
+        function saveProfile() {
+            document.getElementById('profile-modal').style.display = 'flex';
+        }
+        
+        function closeProfileModal() {
+            document.getElementById('profile-modal').style.display = 'none';
+        }
+        
+        function saveProfileConfirm() {
+            const name = document.getElementById('profile-name').value;
+            if (!name) {
+                alert('Please enter a profile name');
+                return;
+            }
+            
+            const settings = {
+                target: document.getElementById('target').value,
+                start_port: parseInt(document.getElementById('start_port').value),
+                end_port: parseInt(document.getElementById('end_port').value),
+                scan_type: document.getElementById('scan_type').value,
+                timeout: parseFloat(document.getElementById('scan_timeout').value),
+                description: document.getElementById('profile-description').value
+            };
+            
+            fetch('/profiles', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, settings })
+            })
+            .then(response => response.json())
+            .then(data => {
+                closeProfileModal();
+                loadProfiles();
+            })
+            .catch(error => {
+                alert('Error saving profile: ' + error.message);
+            });
+        }
+        
+        function loadProfiles() {
+            fetch('/profiles')
+            .then(response => response.json())
+            .then(profiles => {
+                const container = document.getElementById('profiles-list');
+                
+                if (profiles.length === 0) {
+                    container.innerHTML = "<p class='empty-state'>No saved profiles. Create a profile by configuring a scan and clicking \"Save as Profile\".</p>";
+                    return;
+                }
+                
+                container.innerHTML = "";
+                profiles.forEach(profile => {
+                    const profileDiv = document.createElement('div');
+                    profileDiv.className = 'profile-item';
+                    profileDiv.innerHTML = `
+                        <div class="profile-header">
+                            <span class="profile-name">${profile.name}</span>
+                            <div class="profile-actions">
+                                <button class="icon-btn load-btn" onclick="loadProfile('${profile.id}')">Load</button>
+                                <button class="icon-btn delete-btn" onclick="deleteProfile('${profile.id}')">Delete</button>
+                            </div>
+                        </div>
+                        <div class="profile-details">
+                            <span>${profile.settings.scan_type}</span>
+                            <span>Ports: ${profile.settings.start_port}-${profile.settings.end_port}</span>
+                        </div>
+                    `;
+                    container.appendChild(profileDiv);
+                });
+            })
+            .catch(error => {
+                console.error('Error loading profiles:', error);
+            });
+        }
+        
+        function clearForm() {
+            document.getElementById('target').value = '';
+            document.getElementById('start_port').value = '1';
+            document.getElementById('end_port').value = '1024';
+            document.getElementById('scan_type').value = 'TCP_CONNECT';
+            document.getElementById('scan_timeout').value = '2';
+        }
+        
+        function closeDetails() {
+            document.getElementById('scan-details-panel').style.display = 'none';
+        }
+        
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear scan history?')) {
+                scanHistory = [];
+                localStorage.removeItem('scanHistory');
+                updateHistoryDisplay();
+            }
+        }
+        
+        function toggleVisualization() {
+            const visContainer = document.getElementById('visualization-container');
+            const resultsDiv = document.getElementById('results');
+            
+            if (visContainer.style.display === 'none') {
+                visContainer.style.display = 'block';
+                resultsDiv.style.display = 'none';
+                visualizeResults(currentScanResults);
+            } else {
+                visContainer.style.display = 'none';
+                resultsDiv.style.display = 'block';
+            }
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProfiles();
+            
+            // Range slider value display
+            document.getElementById('threads').addEventListener('input', function() {
+                document.getElementById('threads-value').textContent = this.value;
+            });
+            
+            document.getElementById('scan-delay').addEventListener('input', function() {
+                document.getElementById('delay-value').textContent = this.value;
+            });
+        });
+    </script>
+</body>
+</html>

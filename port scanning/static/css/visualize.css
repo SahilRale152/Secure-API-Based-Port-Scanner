@@ -1,0 +1,253 @@
+/* Visualization styles */
+
+.visualization-container {
+    width: 100%;
+    margin-top: 20px;
+    display: none;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+}
+
+#visualization {
+    width: 100%;
+    min-height: 400px;
+    background-color: var(--card-bg);
+    border-radius: 4px;
+    padding: 10px;
+    position: relative;
+    overflow-x: auto;
+    box-sizing: border-box;
+}
+
+.vis-controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.vis-selector {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    background-color: rgba(0,0,0,0.03);
+    padding: 8px 12px;
+    border-radius: 4px;
+}
+
+.vis-selector label {
+    margin-right: 10px;
+    margin-bottom: 0;
+}
+
+.vis-selector select {
+    width: auto;
+    padding: 5px 25px 5px 10px;
+}
+
+.tooltip {
+    position: absolute;
+    z-index: 1000;
+    transition: opacity 0.3s;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    pointer-events: none;
+    max-width: 250px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+[data-theme="dark"] .tooltip {
+    background-color: rgba(0, 0, 0, 0.9);
+    box-shadow: 0 2px 10px rgba(255,255,255,0.1);
+}
+
+.detail-item {
+    padding: 15px;
+}
+
+.detail-item h3 {
+    margin-top: 0;
+    color: var(--primary-color);
+    border-bottom: 1px solid #eee;
+    padding-bottom: 8px;
+    margin-bottom: 15px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding: 4px 0;
+}
+
+.detail-row span:first-child {
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.status-open {
+    color: #2ecc71;
+    font-weight: 600;
+}
+
+.risk-high {
+    color: #e74c3c;
+    font-weight: 600;
+}
+
+.risk-medium {
+    color: #f39c12;
+    font-weight: 600;
+}
+
+.risk-low {
+    color: #2ecc71;
+    font-weight: 600;
+}
+
+.risk-unknown {
+    color: #95a5a6;
+}
+
+.legend text {
+    fill: var(--text-color);
+}
+
+/* Profile styles */
+
+.profiles-container {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.profile-item {
+    padding: 10px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    cursor: pointer;
+}
+
+.profile-item:hover {
+    background-color: rgba(52, 152, 219, 0.05);
+}
+
+.profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.profile-name {
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.profile-details {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9em;
+    color: #7f8c8d;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    font-size: 0.9em;
+    padding: 3px 8px;
+    cursor: pointer;
+    border-radius: 4px;
+    color: var(--secondary-color);
+}
+
+.icon-btn:hover {
+    background-color: rgba(52, 152, 219, 0.1);
+}
+
+.delete-btn {
+    color: var(--accent-color);
+}
+
+.delete-btn:hover {
+    background-color: rgba(231, 76, 60, 0.1);
+}
+
+/* Tabs */
+
+.tabs {
+    display: flex;
+    border-bottom: 1px solid #ecf0f1;
+    margin-bottom: 20px;
+}
+
+.tab-button {
+    padding: 10px 15px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    font-weight: 600;
+    color: #7f8c8d;
+    transition: all 0.3s ease;
+    margin-right: 10px;
+    width: auto;
+}
+
+.tab-button:hover {
+    color: var(--secondary-color);
+    background: none;
+}
+
+.tab-button.active {
+    color: var(--secondary-color);
+    border-bottom: 2px solid var(--secondary-color);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* Dark mode adjustments */
+[data-theme="dark"] .tab-button {
+    color: #bdc3c7;
+}
+
+[data-theme="dark"] .tab-button:hover {
+    color: var(--primary-color);
+}
+
+[data-theme="dark"] .tab-button.active {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+}
+
+[data-theme="dark"] .profile-item {
+    border-color: rgba(255,255,255,0.1);
+}
+
+/* Add responsive styles for visualizations */
+@media (max-width: 768px) {
+    .vis-selector {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .vis-selector label {
+        margin-bottom: 5px;
+    }
+    
+    .vis-controls {
+        flex-wrap: wrap;
+    }
+}
